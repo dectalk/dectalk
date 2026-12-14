@@ -294,7 +294,7 @@ BOOL UserDic( HWND hWindow, UINT uiDictEntries, UINT uiTextLength, LPSTR fnam_t,
 	unsigned int next;
 	U32     tl;
 	U32     sizes;
-	char    szMsg[256];
+	char    szMsg[2 * 256 + 128];
 	
 	hWnd = hWindow;
 	
