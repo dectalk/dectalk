@@ -170,6 +170,10 @@ extern const short fr_malamp[];
 #endif
 
 extern const short us_femloc[];
+#ifdef US_FEM_POINTERS
+extern const short us_femplocu[];
+extern const short us_femptram[];
+#endif
 extern const short us_femdip[];
 extern const short us_femtar[];
 extern const short us_femamp[];
@@ -1586,7 +1590,13 @@ static void make_dip (PDPH_T pDph_t,
 		{
 			/* No divide if possible (for speed) */
 			pDph_t->arg2 = (newvalue - oldvalue) << 3;
-			if (temp < 50)
+			if (temp < 0)
+			{
+				/* a shrunk transition can end before it starts: it has no frames, so no
+				   increment (divtab[temp] used to read memory in front of the table) */
+				*(*ppsNdips) = 0;
+			}
+			else if (temp < 50)
 			{
 				pDph_t->arg1 = divtab[temp];
 				*(*ppsNdips) = mlsh1 (pDph_t->arg1, pDph_t->arg2);

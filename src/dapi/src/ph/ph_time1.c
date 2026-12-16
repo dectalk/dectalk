@@ -36,7 +36,9 @@
  *  006 CAB		10/18/2000		Changed copyright info
  */                            
  
-#if defined(OLD_INTONATION_AND_TIMING)
+#if defined(DT499) && defined(ENGLISH_US)
+#include "p_us_tim_dt499.c"	/* restored 4.99 voice: earlier duration rules */
+#elif defined(OLD_INTONATION_AND_TIMING)
 #include "p_us_tim0.c"
 #else
 #include "p_us_tim.c"

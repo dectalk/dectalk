@@ -83,6 +83,8 @@
 #include "p_us_vdf_dectalk44.c"
 #elif defined (VDF_DTC_03_03JAN89)
 #include "p_us_vdf_dtc_03_03Jan89.c"
+#elif defined (VDF_DT499)
+#include "p_us_vdf_dt499.c"
 #else
 #error No voice definition defined! Please select a VDF.
 #endif

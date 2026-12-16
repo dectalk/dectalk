@@ -164,6 +164,10 @@ static short setloc (LPTTS_HANDLE_T phTTS,
 		else
 		{
 			pDph_t->p_locus = (short *)us_femloc;	   	
+#ifdef US_FEM_POINTERS
+			/* female tables from another version: their loci have their own pointers */
+			ploc = us_femplocu[(fonobst & PVALUE) + (US_TOT_ALLOPHONES * (sontyx - 1))];
+#endif
 		}
 	}
 	else if(tmp == PFUK<<PSFONT)

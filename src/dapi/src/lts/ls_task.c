@@ -4777,7 +4777,7 @@ int ls_task_find_verb_particles(LPTTS_HANDLE_T phTTS,LETTER *word_start,LETTER *
 	{
 		return(0);
 	}
-	while (word_start!=word_end)
+	while (word_start!=word_end && i < (int)sizeof(word)-1)
 	{
 		word[i++]=(unsigned char)word_start->l_ch;
 		word_start++;
@@ -4785,7 +4785,8 @@ int ls_task_find_verb_particles(LPTTS_HANDLE_T phTTS,LETTER *word_start,LETTER *
 	word[i]='\0';
 
 	low=1;
-	high=sizeof(verb_pairs_index)/sizeof(verb_pairs_index[0]);
+	/* last valid index, not the count: mid could reach one past the end of verb_pairs_index */
+	high=sizeof(verb_pairs_index)/sizeof(verb_pairs_index[0])-1;
 
 	
 	while (high>=low)
@@ -4808,7 +4809,7 @@ int ls_task_find_verb_particles(LPTTS_HANDLE_T phTTS,LETTER *word_start,LETTER *
 			continue;
 		}
 	}
-	if (!found)
+	if (!found && high >= 0)
 	{
 		mid=high;
 		value=stricmp(word,&(verb_pairs_words[verb_pairs_index[mid]]));
@@ -4817,7 +4818,7 @@ int ls_task_find_verb_particles(LPTTS_HANDLE_T phTTS,LETTER *word_start,LETTER *
 			found=1;
 		}
 	}
-	if (!found)
+	if (!found && low < (int)(sizeof(verb_pairs_index)/sizeof(verb_pairs_index[0])))
 	{
 		mid=low;
 		value=stricmp(word,&(verb_pairs_words[verb_pairs_index[mid]]));
@@ -4954,7 +4955,7 @@ void ls_task_parse_sentence(LPTTS_HANDLE_T phTTS)
 
 		k=0;
 		for (j=i;(j<pLts_t->cur_input_pos && 
-			(!(char_types[pLts_t->input_array[j]]&MARK_space)) && k<200);j++,k++,i++)
+			(!(char_types[pLts_t->input_array[j]]&MARK_space)) && k<199);j++,k++,i++)	/* room for the 0 below */
 		{
 			cur_word[k].l_ch=pLts_t->input_array[j];
 		}

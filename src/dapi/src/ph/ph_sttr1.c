@@ -40,6 +40,12 @@
 #ifdef NEW_NASAL
 #include "p_us_st2.c"
 #else
+#ifdef US_FEM_POINTERS
+/* female tables from another version: their amplitudes have their own pointers */
+#define US_PTRAM(ph) ((pDph_t->malfem == MALE) ? ptram(ph) : us_femptram[(ph) & PVALUE])
+#else
+#define US_PTRAM(ph) ptram(ph)
+#endif
 #if defined(ENGLISH_US) && defined(OLD_SETTAR)
 #include "p_us_st0.c"
 #else

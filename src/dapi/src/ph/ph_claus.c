@@ -739,6 +739,9 @@ static void send_pars (LPTTS_HANDLE_T phTTS)
 
 
 		pDph_t->delaypars[OUT_T0] = pDph_t->parstochip[OUT_T0];
+#ifdef DT499_SING
+		pDph_t->delaypars[20] = pDph_t->parstochip[20];	/* OUT_SF: pitch-period fraction (ph_sing_a440.h) */
+#endif
 	
 		/* Panic halt. Kill off this clause. The SPC handler notes that
 		 * the "halting" is non 0, and discards packets. 

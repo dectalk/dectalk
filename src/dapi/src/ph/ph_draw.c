@@ -358,7 +358,8 @@ area_rel[0]=pVtm_t->NOM_Fricative_Opening;
 #endif
 
 	    /* crashing if adjust != 0 eab 11/96 need to fix correctly eab */
-		if (pDph_t->tcum > np->durlin && pDph_t->tcum > 0 && np->durlin >=0){
+		/* no diphthong list (seen with [:phoneme on][s<1,20>][s<1,20>] in 4.60) - don't dereference it */
+		if (pDph_t->tcum > np->durlin && pDph_t->tcum > 0 && np->durlin >=0 && np->ndip != NULL){
 			np->durlin = *np->ndip++;
 			np->deldip = *np->ndip++;
 			np->tarcur += (np->dipcum DIV_BY8);

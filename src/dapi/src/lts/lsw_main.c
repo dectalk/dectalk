@@ -1385,6 +1385,30 @@ WideStringtoAsciiString(szUserDict, wszUserDict, MAX_STRING_LENGTH);
 			RegCloseKey( hKey );
 		}
 #endif  //FORCE_WINDICTDIRS
+#if defined(DT499) && defined(WIN32) && !defined(UNDER_CE)
+		/* The dictionaries that sit next to this DLL (or in a dic folder beside it) come first: before the
+		   DECtalk registry key and the current directory, so an installed DECtalk (or an old dtalk_us.dic in
+		   the working folder) can never replace the dictionary that came with this engine. */
+		{
+			MEMORY_BASIC_INFORMATION mbi;
+			char dir[MAX_PATH], p[MAX_PATH + 64], *s;
+			if ( VirtualQuery( (LPCVOID)GetDictionaryNames, &mbi, sizeof(mbi) ) &&
+			     GetModuleFileNameA( (HMODULE)mbi.AllocationBase, dir, MAX_PATH ) &&
+			     ( s = strrchr( dir, '\\' ) ) != NULL )
+			{
+				s[1] = '\0';
+				sprintf( p, "%s%s", dir, szMainDictDef );
+				if ( IsFileAccessible( p ) ) strcpy( szMainDict, p );
+				else
+				{
+					sprintf( p, "%sdic\\%s", dir, szMainDictDef );
+					if ( IsFileAccessible( p ) ) strcpy( szMainDict, p );
+				}
+				sprintf( p, "%s%s", dir, szForeignDictDef );
+				if ( IsFileAccessible( p ) ) strcpy( szForeignDict, p );
+			}
+		}
+#endif
   	}
 }
 

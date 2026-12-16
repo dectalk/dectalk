@@ -134,6 +134,20 @@ S16 d2pole_cf45( PVTM_T pVtm_t,
   /********************************************************************/
   /*  Zap resonator if center frequency above maximum frequency.      */ 
   /********************************************************************/
+#if defined(DT499) && (PC_SAMPLE_RATE == 10000)
+  /* head-size fix at 10 kHz (the DTC-03 rate), as on the hardware: F4/F5 between 4500 and 4700 Hz are
+     real resonances, and only above 4700 Hz the zap resonator (F 2500 / B 2048) is used. Zapping them
+     at 4500 made Wendy, Ursula and Frank 6-10 dB too loud at 10 kHz. 11 kHz is unchanged. */
+  if ( frequency > 4700 )
+  {
+    frequency = 2500;
+    bandwidth = 2048;
+  }
+  if ( bandwidth > 4950 ) {
+    *bcoef = 0;
+    *ccoef = 0;
+  } else
+#else
 #ifndef HLSYN
 #if (PC_SAMPLE_RATE == 11025) || (PC_SAMPLE_RATE == 10000)
   if ( frequency >= 4500 || bandwidth > 4950 ) {
@@ -143,6 +157,7 @@ S16 d2pole_cf45( PVTM_T pVtm_t,
     *bcoef = 0;
     *ccoef = 0;
   } else
+#endif
 #endif
 
   {
@@ -242,8 +257,15 @@ S32 d2pole_cf123( PVTM_T pVtm_t,
 #else
   if ( frequency >= 9000 || bandwidth > 9900 ) {
 #endif
+#if defined(DT499) && ((PC_SAMPLE_RATE == 11025) || (PC_SAMPLE_RATE == 10000))
+    /* restored 4.99 voice: zap to 5000/2500 Hz (the 10 kHz-unit value the restored engine uses)
+       rather than to uiSampleRate/2 and /4 */
+    frequency = 5000;
+    bandwidth = 2500;
+#else
     frequency = pKsd_t->uiSampleRate >> 1;
     bandwidth = pKsd_t->uiSampleRate >> 2;
+#endif
   }
 
   /********************************************************************/

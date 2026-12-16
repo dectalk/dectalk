@@ -207,8 +207,11 @@ void lts_loop(LPTTS_HANDLE_T phTTS,unsigned short *input)
 unsigned char *cm_text_get_word(unsigned char *clausebuf,unsigned char *buf,int which)
 {
 	int i=0,j=0;
+	/* buf is wordbuf[PAR_MAX_INPUT_ARRAY] and clausebuf ends inside clausebuf[PAR_MAX_INPUT_ARRAY]:
+	   never copy or scan past them (a run of thousands of letters with no space used to overflow) */
+	const int maxlen = PAR_MAX_INPUT_ARRAY - 1;
 	
-	while ((char_types[clausebuf[i]] & MARK_space)!=0)
+	while (i < maxlen && clausebuf[i] != '\0' && (char_types[clausebuf[i]] & MARK_space)!=0)
 		i++;
 	if (which==0)
 	{
@@ -216,9 +219,10 @@ unsigned char *cm_text_get_word(unsigned char *clausebuf,unsigned char *buf,int 
 		/* GL 05/15/1998 BATS#676  "test,test"  should be treated as a one word for word catch */
 		/* GL 06/16/1998 BATS#697   check "\0" to fix "chrysler" spelling problem */
 		/* GL 03/03/1999 BATS#676,697,744   fix the coding error */
-		while ((((char_types[clausebuf[i]] & (MARK_space | MARK_clause))==0) && (clausebuf[i]!='\0')) ||
+		while (i < maxlen && j < maxlen && clausebuf[i] != '\0' &&
+			   ((((char_types[clausebuf[i]] & (MARK_space | MARK_clause))==0) && (clausebuf[i]!='\0')) ||
 			     (clausebuf[i] == '-') || (clausebuf[i] == '.') ||
-			     (((char_types[clausebuf[i]] & MARK_punct) != 0) && (clausebuf[i+1]!='\0') && ((char_types[clausebuf[i+1]] & (MARK_space | MARK_clause))==0)) )
+			     (((char_types[clausebuf[i]] & MARK_punct) != 0) && (clausebuf[i+1]!='\0') && ((char_types[clausebuf[i+1]] & (MARK_space | MARK_clause))==0))) )
 		{
 //printf("#%c\n",clausebuf[i]);
 			/* GL 02/07/1997  don't save control key */
@@ -232,7 +236,8 @@ unsigned char *cm_text_get_word(unsigned char *clausebuf,unsigned char *buf,int 
 	}
 	else
 	{
-		while ((((char_types[clausebuf[i]] & (MARK_space))==0) && (clausebuf[i]!='\0')) || (clausebuf[i] == '-'))
+		while (i < maxlen && j < maxlen &&
+			   ((((char_types[clausebuf[i]] & (MARK_space))==0) && (clausebuf[i]!='\0')) || (clausebuf[i] == '-')))
 		{
 //printf("*%c\n",clausebuf[i]);
 			/* GL 02/07/1997  don't save control key */
@@ -1257,6 +1262,11 @@ void cm_text_getclause(LPTTS_HANDLE_T phTTS)
 			pCmd_t->input_counter=j;
 			pCmd_t->prev_word_index-=pCmd_t->ret_value.input_offset+pCmd_t->ret_value.input_pos;
 			pCmd_t->prevword-=(pCmd_t->ret_value.input_offset+pCmd_t->ret_value.input_pos); 
+			/* the word it pointed to may have rolled out of the buffer: never leave it outside clausebuf */
+			if (pCmd_t->prevword < pCmd_t->clausebuf || pCmd_t->prevword > pCmd_t->clausebuf + j)
+				pCmd_t->prevword = pCmd_t->clausebuf;
+			if (pCmd_t->prev_word_index < 0 || pCmd_t->prev_word_index > j)
+				pCmd_t->prev_word_index = 0;
 			memset(pCmd_t->clausebuf+j,0,PAR_MAX_INPUT_ARRAY-j-1);
 #ifdef NEW_INDEXING
 #if !defined ARM7 || (defined ARM7 && defined ACCESS_SOLUTIONS)

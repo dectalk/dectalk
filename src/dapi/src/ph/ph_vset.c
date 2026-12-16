@@ -626,7 +626,12 @@ void setspdef (LPTTS_HANDLE_T phTTS)
 #endif
 	
 	/* printf("WA?br  %d \n",pDph_t->curspdef[SPD_BR]); */
+#ifdef DT499
+	/* restored 4.99 voice: wider breathiness range (BR^2 * 2, as in 4.41) */
+	pDph_t->spdefb1off = (unsigned short)(pDph_t->curspdef[SPD_BR] * pDph_t->curspdef[SPD_BR]) << 1;
+#else
 	pDph_t->spdefb1off = (pDph_t->curspdef[SPD_BR] * pDph_t->curspdef[SPD_BR]) >> 1;
+#endif
 	pDph_t->spdefb1off += 4096;		   						/* BR -> B1-offset      */
 	/* BR=55 -> scale B1 by 2.5 factor      */
 	/* BR= 0 -> scale B1 by 1.0 factor      */
@@ -771,6 +776,13 @@ void setspdef (LPTTS_HANDLE_T phTTS)
 	spdef->apgain = pDph_t->curspdef[SPD_GH];	/* GH -> GH         */
 #endif
 
+#endif
+
+#ifdef DT499
+	/* restored 4.99 voice: classic amplitudes - loudness, frication and aspiration 4 dB down */
+	spdef->r1ca -= 4;
+	spdef->afgain -= 4;
+	spdef->apgain -= 4;
 #endif
 
 #ifdef SOFTWARE_VOLUME

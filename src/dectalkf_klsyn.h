@@ -244,6 +244,19 @@ LANGUAGE	VDEF_FILE	TUNING UP	VDEF_FILE	TUNING UP
 // changes which make it sound more like 4.4 (only works when CHANGES_AFTER_43 is not defined!)
 //#define CHANGES_FOR_V44
 
+// DT499: the classic US English DECtalk 4.99 voice (PC 4.0 male, 4.3 female). Turns on, for US English only:
+//   the restored US phoneme tables (VOICE_ROM_DT499), the user-guide voice definitions (VDF_DT499),
+//   4.0-style intonation, f0 drawing and duration rules, classic amplitudes and the 4.41 source tilt,
+//   and the output peak limiter. See src/docs/DT499.md.
+// On by default; build with NO_DT499 for the stock voice.
+#ifndef NO_DT499
+#define DT499
+#endif
+#ifdef DT499
+// Sung notes tuned exactly to A = 440 equal temperament, glides sliding pulse by pulse (ph/ph_sing_a440.h)
+#define DT499_SING
+#endif
+
 // Use old intonation and timing code, still work in progress
 #define OLD_INTONATION_AND_TIMING
 
@@ -277,7 +290,15 @@ LANGUAGE	VDEF_FILE	TUNING UP	VDEF_FILE	TUNING UP
 //#define VDF_DECTALKEXPRESS_43
 //#define VDF_DECTALK_44
 //#define VDF_DECTALK_41
+// A build can choose its own voice definitions and ROM by defining VOICE_ROM_LIBRARY together with
+// one VDF_* and one VOICE_ROM_* (as the ROM library workflow does); otherwise these are the defaults.
+#ifndef VOICE_ROM_LIBRARY
+#ifdef DT499
+#define VDF_DT499
+#else
 #define VDF_DECTALK_43
+#endif
+#endif
 
 // Which voice rom to use
 // VOICE_ROM_BETA5 -> voice rom generated from 88_mal and 88_fem
@@ -293,13 +314,42 @@ LANGUAGE	VDEF_FILE	TUNING UP	VDEF_FILE	TUNING UP
 //#define VOICE_ROM_1996
 //#define VOICE_ROM_DECTALK_41
 //#define VOICE_ROM_DECTALK_43
+#ifndef VOICE_ROM_LIBRARY
+#ifdef DT499
+#define VOICE_ROM_DT499
+// DECtalk PC 4.0 male with the DECtalk 4.3 female (comment out for the 4.0 tables for both)
+#define VOICE_ROM_DT499_43F
+#else
 #define VOICE_ROM_DECTALK_1996M_43F
+#endif
+#endif
 
-#if defined(VOICE_ROM_1997) || defined(VOICE_ROM_1996) || defined(VOICE_ROM_DECTALK_41) || defined(VOICE_ROM_DECTALK_43) || defined(VOICE_ROM_DECTALK_1996M_43F) || defined(VOICE_ROM_DTC_03_03JAN89)
+// The ROM library (src/dapi/src/ph/p_us_rom_*_both.c and friends, .github/workflows/build-rom-library.yml):
+// all in the 57-phoneme layout of p_us_rom_dectalk43.c
+#if defined(VOICE_ROM_PC1_42C) \
+ || defined(VOICE_ROM_440_BOTH) || defined(VOICE_ROM_441_BOTH) \
+ || defined(VOICE_ROM_451_BOTH) || defined(VOICE_ROM_460R8_BOTH) || defined(VOICE_ROM_460R11_BOTH) || defined(VOICE_ROM_461_BOTH) \
+ || defined(VOICE_ROM_463_BOTH) || defined(VOICE_ROM_464_BOTH) || defined(VOICE_ROM_464_MAL_499_FEM) || defined(VOICE_ROM_50_R2_BOTH) \
+ || defined(VOICE_ROM_50_R3_BOTH) || defined(VOICE_ROM_50_HLSYN_BOTH) || defined(VOICE_ROM_50_4XSOUND_BOTH) || defined(VOICE_ROM_FONIX_AUG05_BOTH) \
+ || defined(VOICE_ROM_FONIX_DEC05_BOTH) || defined(VOICE_ROM_FONIX_JUN06_BOTH) || defined(VOICE_ROM_FONIX_OCT06_BOTH) || defined(VOICE_ROM_FONIX_MAY08_BOTH) \
+ \
+ || defined(VOICE_ROM_MIXEDROM1) || defined(VOICE_ROM_MIXEDROM2) \
+ || defined(VOICE_ROM_DTU_USB) || defined(VOICE_ROM_CUSTOM_GA) || defined(VOICE_ROM_464) || defined(VOICE_ROM_DT499_43F)
+#define VOICE_ROM_LIB57
+#endif
+// ROMs whose female tables come from another version have their own female pointer tables
+// (us_femptram, us_femplocu)
+#if defined(VOICE_ROM_DT499_43F) || defined(VOICE_ROM_MIXEDROM2)
+#define US_FEM_POINTERS
+#endif
+
+#if defined(VOICE_ROM_1997) || defined(VOICE_ROM_1996) || defined(VOICE_ROM_DECTALK_41) || defined(VOICE_ROM_DECTALK_43) || defined(VOICE_ROM_DECTALK_1996M_43F) || defined(VOICE_ROM_DTC_03_03JAN89) \
+ || (defined(VOICE_ROM_LIB57) && !defined(VOICE_ROM_DT499_43F))
 // Decrease /s, z/ amplification in VOICE_ROM_1996/7
 #define DEC_SZ 0
 
 // Use old implementation of setting target value for us-english, use with 1996/7 voice roms, wip
+// (not with the DT499 tables, which use the 4.99 rules)
 #define OLD_SETTAR
 #endif
 

@@ -1,3 +1,12 @@
+# DECtalk (classic US English fork)
+
+This fork of [dectalk/dectalk](https://github.com/dectalk/dectalk) builds US English as a classic
+DECtalk 4.99: DECtalk PC 4.0 male and 4.3 female voice tables, the user-guide voices, 4.0 intonation and
+timing, singing tuned exactly to A = 440 with smooth glides, phoneme input as in the DEC versions, and an
+improved American dictionary. Everything is under one build switch, `DT499` (on by default here; build
+with `NO_DT499` for the stock voice). Details: [src/docs/DT499.md](src/docs/DT499.md).
+Releases: see the Releases page (built by `.github/workflows/release.yml` when a `v*` tag is pushed).
+
 # DECtalk
 
 These files were shared by their original developer [late Edward Bruckert](https://bluegrasspals.com/pipermail/dectalk/2020-June/005253.html) on the DECtalk list in [Oct](https://bluegrasspals.com/pipermail/dectalk/2015-October/004517.html)/[Nov](https://bluegrasspals.com/pipermail/dectalk/2015-November/004535.html) 2015 and preserved on a HTTP server on [datajake.braillescreen.net](https://datajake.braillescreen.net/tts/DECtalk%20source%20code%20archive/Ad%202.zip). Another developer also added more code in 09/2022 which is also preserved in the [same location](https://datajake.braillescreen.net/tts/DECtalk%20source%20code%20archive/).

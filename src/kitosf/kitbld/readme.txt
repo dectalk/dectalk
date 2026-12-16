@@ -1,4 +1,4 @@
-DECtalk v4.61 README file for Linux
+DECtalk v4.99 README file for Linux
 
 For infromation about installing DECtalk, refer to INSTALL
 

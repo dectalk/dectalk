@@ -956,8 +956,8 @@ int temp,dtglst,pseudojitter;
 	    if (pDphsettar->timecos5 > TWOPI)    pDphsettar->timecos5 -= TWOPI;
 	    pDphsettar->timecos3 += 79;
 	    if (pDphsettar->timecos3 > TWOPI)    pDphsettar->timecos3 -= TWOPI;
-	    pseudojitter = getcosine[pDphsettar->timecos5>>6]
-			 - getcosine[pDphsettar->timecos3>>6];
+	    pseudojitter = getcosine[(pDphsettar->timecos5 >> 6) & 63]
+			 - getcosine[(pDphsettar->timecos3 >> 6) & 63];
 	    pDph_t->arg1 = pseudojitter;
 		/* eab found flutter is not a speaker def yet*/
 	    pDph_t->arg2 = 500;//pDph_t->f0flutter;
@@ -1750,8 +1750,8 @@ else
 	    if (pDphsettar->timecos5 > TWOPI)    pDphsettar->timecos5 -= TWOPI;
 	    pDphsettar->timecos3 += 79;
 	    if (pDphsettar->timecos3 > TWOPI)    pDphsettar->timecos3 -= TWOPI;
-	    pseudojitter = getcosine[pDphsettar->timecos5>>6]
-			 - getcosine[pDphsettar->timecos3>>6];
+	    pseudojitter = getcosine[(pDphsettar->timecos5 >> 6) & 63]
+			 - getcosine[(pDphsettar->timecos3 >> 6) & 63];
 	    pDph_t->arg1 = pseudojitter;
 		/* eab found flutter is not a speaker def yet*/
 	    pDph_t->arg2 = 500;//pDph_t->f0flutter;
@@ -2221,7 +2221,7 @@ static void linear_interp(PDPH_T pDph_t)
 	    pDphsettar->timecosvib += 165;
 	    if (pDphsettar->timecosvib > TWOPI)    
 			pDphsettar->timecosvib -= TWOPI;
-	    pDph_t->f0prime += getcosine[pDphsettar->timecosvib>>6] >> 3;
+	    pDph_t->f0prime += getcosine[(pDphsettar->timecosvib >> 6) & 63] >> 3;
 	}
 }
 
@@ -2350,6 +2350,9 @@ static void             set_user_target (PDPH_T pDph_t, short *psF0command);
 static void             filter_commands (PDPH_T pDph_t, short f0in);
 static void             linear_interp (PDPH_T pDph_t);
 static void             set_tglst (PDPH_T pDph_t);
+#ifdef DT499_SING
+#include "ph_sing_a440.h"	/* exact A = 440 singing and smooth glides */
+#endif
 
 /* Incremental time counters */
 										  /* short keepdur,keepallo,lastallo; *//* MVP : They Made local to pht0draw() */
@@ -2860,6 +2863,12 @@ void pht0draw (LPTTS_HANDLE_T phTTS)
 
 	/* Introduce variability to period at startup from a voiceless interval */
 
+#ifdef DT499_SING
+	{	short b = pDph_t->f0prime - pDph_t->sing_vib;	/* the note without its vibrato */
+		if (b > HIGHEST_F0) b = HIGHEST_F0; else if (b < LOWEST_F0) b = LOWEST_F0;
+		pDph_t->sing_base = b;
+	}
+#endif
 	/* See if f0 exceeds legal bounds, truncate  */
 	if (pDph_t->f0prime > HIGHEST_F0)
 	{
@@ -2891,8 +2900,8 @@ void pht0draw (LPTTS_HANDLE_T phTTS)
 		/* MVP : The following lines are commented as the value of timecos6 is never used */
 		/* timecos6 += 157; if (timecos6 > TWOPI)    timecos6 -= TWOPI;  */
 
-		pseudojitter = getcosine[pDphsettar->timecos15 >> 6]
-			+ getcosine[pDphsettar->timecos10 >> 6];
+		pseudojitter = getcosine[(pDphsettar->timecos15 >> 6) & 63]
+			+ getcosine[(pDphsettar->timecos10 >> 6) & 63];
 #ifdef MSDBG
 		printf ("pseudojitter = getcosine[timecos15>>6] pseudojitter=%d\n", pseudojitter);
 #endif
@@ -2916,6 +2925,9 @@ void pht0draw (LPTTS_HANDLE_T phTTS)
 	else if (pDph_t->f0mode == SINGING)
 	{
 		pDph_t->f0prime = frac4mul (pDph_t->f0prime, 4190);
+#ifdef DT499_SING
+		pDph_t->sing_base = frac4mul (pDph_t->sing_base, 4190);
+#endif
 #ifdef MSDBG
 		printf ("frac4mul(f0prime,4190) f0prime=%d\n", pDph_t->f0prime);
 #endif
@@ -2927,6 +2939,9 @@ void pht0draw (LPTTS_HANDLE_T phTTS)
 	pDph_t->arg2 = 1000;
 	pDph_t->arg3 = pDph_t->f0prime;
 	pDph_t->parstochip[OUT_T0]= temp = muldv (pDph_t->arg1, pDph_t->arg2, pDph_t->arg3);
+#ifdef DT499_SING
+	pDph_t->parstochip[OUT_T0] = temp = sing_t0 (pDph_t, temp);
+#endif
 
 #ifdef SPANISH
 /* scnt++; 
@@ -3061,6 +3076,9 @@ static void set_user_target (PDPH_T pDph_t, short *psF0command)
 	{								   /* Pointer to C5, highest possible sung note */
 
 		pDphsettar->newnote = notetab[*psF0command - 1];
+#ifdef DT499_SING
+		pDph_t->sing_note = (*psF0command >= 1) ? *psF0command - 1 : 0;
+#endif
 		pDphsettar->vibsw = 1;
 		/* Set pDphsettar->delnote*4 so transition happens over 16 frames (100 ms) */
 		pDphsettar->delnote = ((pDphsettar->newnote - pDph_t->f0) >> 2);
@@ -3329,7 +3347,12 @@ static void linear_interp (PDPH_T pDph_t)
 		pDphsettar->timecosvib += 165;
 		if (pDphsettar->timecosvib > TWOPI)
 			pDphsettar->timecosvib -= TWOPI;
-		pDph_t->f0prime += getcosine[pDphsettar->timecosvib >> 6] >> 3;
+#ifdef DT499_SING
+		pDph_t->sing_vib = getcosine[(pDphsettar->timecosvib >> 6) & 63] >> 3;
+		pDph_t->f0prime += pDph_t->sing_vib;
+#else
+		pDph_t->f0prime += getcosine[(pDphsettar->timecosvib >> 6) & 63] >> 3;
+#endif
 	}
 }
 

@@ -198,6 +198,13 @@ int ls_dict_blook(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int type)
 	{
 		return(MISS);
 	}
+	/* comp_str holds 128 bytes and a '.' may be added after the word: no dictionary word is
+	   this long, so a longer run of letters is left to the letter-to-sound rules instead of
+	   overflowing comp_str (and save_str in ls_suff_suffix_find) */
+	if((rlp - llp) > 120)
+	{
+		return(MISS);
+	}
 	for(i=0;llp < rlp;i++)
 	{
 		pLts_t->comp_str[i] = (unsigned char)((*llp++).l_ch);

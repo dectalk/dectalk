@@ -452,6 +452,12 @@ typedef struct DPH_TAG
 	short					f0s;
 	short                   f0;
 	short                   parstochip[VOICE_PARS];
+#ifdef DT499_SING
+	short                   sing_vib;		   /* vibrato added to f0prime this frame, Hz*10 (ph_sing_a440.h) */
+	short                   sing_base;	   /* f0prime without the vibrato, Hz*10 */
+	short                   sing_note;	   /* note being sung, 0..36 */
+	S32                     sing_resid;	   /* remainder of the calibration scale */
+#endif
 	short					lastf1;
 #ifdef _DEBUG
 	short					printdata;

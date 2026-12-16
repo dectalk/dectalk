@@ -1341,8 +1341,8 @@ if (pKsd_t->lang_curr == LANG_british)
 			if (pDphsettar->timecos5 > TWOPI)    pDphsettar->timecos5 -= TWOPI;
 			pDphsettar->timecos3 += 79;
 			if (pDphsettar->timecos3 > TWOPI)    pDphsettar->timecos3 -= TWOPI;
-			pseudojitter = getcosine[pDphsettar->timecos5>>6]
-				- getcosine[pDphsettar->timecos3>>6];
+			pseudojitter = getcosine[(pDphsettar->timecos5 >> 6) & 63]
+				- getcosine[(pDphsettar->timecos3 >> 6) & 63];
 			//pDph_t->arg1 = pseudojitter;
 			/* eab found flutter is not a speaker def yet*/
 			//pDph_t->arg2 = 700;//pDph_t->f0flutter;
@@ -2010,7 +2010,7 @@ if (pKsd_t->lang_curr == LANG_british)
 			if (pDphsettar->timecos5 > TWOPI)    pDphsettar->timecos5 -= TWOPI;
 			pDphsettar->timecos3 += 79;
 			if (pDphsettar->timecos3 > TWOPI)    pDphsettar->timecos3 -= TWOPI;
-			pseudojitter = getcosine[pDphsettar->timecos5>>6] - getcosine[pDphsettar->timecos3>>6];
+			pseudojitter = getcosine[(pDphsettar->timecos5 >> 6) & 63] - getcosine[(pDphsettar->timecos3 >> 6) & 63];
 			pDph_t->arg1 = pseudojitter;
 #ifndef TOMBUCHLER
 			/* eab found flutter is not a speaker def yet*/
@@ -2513,6 +2513,6 @@ static void linear_interp(PDPH_T pDph_t)
 		pDphsettar->timecosvib += 165;
 		if (pDphsettar->timecosvib > TWOPI)    
 			pDphsettar->timecosvib -= TWOPI;
-		pDph_t->f0prime += getcosine[pDphsettar->timecosvib>>6] >> 3;
+		pDph_t->f0prime += getcosine[(pDphsettar->timecosvib >> 6) & 63] >> 3;
 	}
 }

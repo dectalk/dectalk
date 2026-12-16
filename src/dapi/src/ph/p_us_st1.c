@@ -286,7 +286,7 @@ short us_gettar (LPTTS_HANDLE_T phTTS, int nphone_temp)
 	else if (pDphsettar->par_type IS_PARALLEL_FORM_AMP)
 	{
 		/* If ptram >0, it is a pointer in obstruent array taram */
-		if ((pDphsettar->np != &PTILT) && ((tartemp = ptram(phone_temp)) > 0))
+		if ((pDphsettar->np != &PTILT) && ((tartemp = US_PTRAM(phone_temp)) > 0))
 		{
 			begtypnex = begtyp(phnex_temp) - 1;
 			if (phnex_temp  == GEN_SIL)
