@@ -83,6 +83,7 @@ extern const unsigned char suffix_table[];
 
 /* GL 04/21/1997  change this for OSF build */
 extern const U32 suffix_index[];
+extern const U32 suffix_table_size;
 
 /*
  *  tokens used in the parse table (must match the suffix dictionary
@@ -156,16 +157,22 @@ int ls_suff_suffix_find(LPTTS_HANDLE_T phTTS,unsigned char      __far *str_end,s
 
 	while(si != 0xffff)
 	{
+		const unsigned char *table_end = &suffix_table[suffix_table_size];
+		/* the table ends with an empty link record: a rule must start inside the table */
+		if (si + 8 >= suffix_table_size)
+			break;
 		stp = (struct suff_rule *)&suffix_table[si];
 		bp = str_end;
 		sp = &stp->rule[0];
-		while(*sp != SF_STRIP && *sp != SF_FC)
+		while(sp < table_end && *sp != SF_STRIP && *sp != SF_FC)
 		{
 			if(ls_lower[*bp] != *sp || bp == pLts_t->str_vowel)
 				break;
 			bp--;
 			sp++;
 		}
+		if (sp >= table_end)
+			break;
 
 		/*
 		 *  for form class hits, just set the fc field ...

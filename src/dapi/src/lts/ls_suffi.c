@@ -71,6 +71,11 @@
 #endif
 #endif
 
+#if defined (ENGLISH_US) || defined (ENGLISH_UK) || defined (GERMAN)
+/* ls_suff_suffix_find stops at the end of suffix_table instead of reading past it */
+const U32 suffix_table_size = sizeof(suffix_table);
+#endif
+
 /*
 #ifdef FRENCH
 #include "l_fr_suf.c"

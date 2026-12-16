@@ -224,10 +224,18 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
   iRiseSamples = (int)((double)RISE_TIME * SampleRate );
   iCenterSamples = iTotalSamples - ( iRiseSamples << 1 );
 
+  if ( iTotalSamples < 2 )
+  {
+    /* nothing to play for a zero or negative duration */
+    return( FALSE );
+  }
+
   if ( iCenterSamples < 0 )
   {
-    iRiseSamples = iCenterSamples >> 1;
-    iCenterSamples = 0;
+    /* a tone shorter than its two ramps: half rises, half falls (this used to make
+       iRiseSamples negative and ask malloc for a huge buffer) */
+    iRiseSamples = iTotalSamples >> 1;
+    iCenterSamples = iTotalSamples - ( iRiseSamples << 1 );
   }
 
   /********************************************************************/
@@ -254,6 +262,9 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
 
   if ( pRiseBuffer == NULL )
   {
+#ifndef ARM7
+    free( pToneBuffer );
+#endif
     return( TRUE );
   }
 

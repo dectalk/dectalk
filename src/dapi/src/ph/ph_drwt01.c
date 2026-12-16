@@ -956,8 +956,8 @@ int temp,dtglst,pseudojitter;
 	    if (pDphsettar->timecos5 > TWOPI)    pDphsettar->timecos5 -= TWOPI;
 	    pDphsettar->timecos3 += 79;
 	    if (pDphsettar->timecos3 > TWOPI)    pDphsettar->timecos3 -= TWOPI;
-	    pseudojitter = getcosine[pDphsettar->timecos5>>6]
-			 - getcosine[pDphsettar->timecos3>>6];
+	    pseudojitter = getcosine[(pDphsettar->timecos5 >> 6) & 63]
+			 - getcosine[(pDphsettar->timecos3 >> 6) & 63];
 	    pDph_t->arg1 = pseudojitter;
 		/* eab found flutter is not a speaker def yet*/
 	    pDph_t->arg2 = 500;//pDph_t->f0flutter;
@@ -1750,8 +1750,8 @@ else
 	    if (pDphsettar->timecos5 > TWOPI)    pDphsettar->timecos5 -= TWOPI;
 	    pDphsettar->timecos3 += 79;
 	    if (pDphsettar->timecos3 > TWOPI)    pDphsettar->timecos3 -= TWOPI;
-	    pseudojitter = getcosine[pDphsettar->timecos5>>6]
-			 - getcosine[pDphsettar->timecos3>>6];
+	    pseudojitter = getcosine[(pDphsettar->timecos5 >> 6) & 63]
+			 - getcosine[(pDphsettar->timecos3 >> 6) & 63];
 	    pDph_t->arg1 = pseudojitter;
 		/* eab found flutter is not a speaker def yet*/
 	    pDph_t->arg2 = 500;//pDph_t->f0flutter;
@@ -2221,7 +2221,7 @@ static void linear_interp(PDPH_T pDph_t)
 	    pDphsettar->timecosvib += 165;
 	    if (pDphsettar->timecosvib > TWOPI)    
 			pDphsettar->timecosvib -= TWOPI;
-	    pDph_t->f0prime += getcosine[pDphsettar->timecosvib>>6] >> 3;
+	    pDph_t->f0prime += getcosine[(pDphsettar->timecosvib >> 6) & 63] >> 3;
 	}
 }
 
@@ -2900,8 +2900,8 @@ void pht0draw (LPTTS_HANDLE_T phTTS)
 		/* MVP : The following lines are commented as the value of timecos6 is never used */
 		/* timecos6 += 157; if (timecos6 > TWOPI)    timecos6 -= TWOPI;  */
 
-		pseudojitter = getcosine[pDphsettar->timecos15 >> 6]
-			+ getcosine[pDphsettar->timecos10 >> 6];
+		pseudojitter = getcosine[(pDphsettar->timecos15 >> 6) & 63]
+			+ getcosine[(pDphsettar->timecos10 >> 6) & 63];
 #ifdef MSDBG
 		printf ("pseudojitter = getcosine[timecos15>>6] pseudojitter=%d\n", pseudojitter);
 #endif
@@ -3348,10 +3348,10 @@ static void linear_interp (PDPH_T pDph_t)
 		if (pDphsettar->timecosvib > TWOPI)
 			pDphsettar->timecosvib -= TWOPI;
 #ifdef DT499_SING
-		pDph_t->sing_vib = getcosine[pDphsettar->timecosvib >> 6] >> 3;
+		pDph_t->sing_vib = getcosine[(pDphsettar->timecosvib >> 6) & 63] >> 3;
 		pDph_t->f0prime += pDph_t->sing_vib;
 #else
-		pDph_t->f0prime += getcosine[pDphsettar->timecosvib >> 6] >> 3;
+		pDph_t->f0prime += getcosine[(pDphsettar->timecosvib >> 6) & 63] >> 3;
 #endif
 	}
 }

@@ -840,6 +840,11 @@ if (pKsd_t->lang_curr==LANG_french)
 		//EAB 5/15/00 For unified phonemics I will jam control phones to have a null langauge filed
 		if((buf[0] & PVALUE) >= 100)
 			buf[0] = buf[0] & PVALUE;
+		/* A phone whose language field names no loaded language (it can come out of malformed
+		   phonemic input with out-of-range numbers) has no feature tables: all_featb[] is NULL
+		   there and ph_sort crashed on it. Give it the null language field like the control phones. */
+		if ((((unsigned short)buf[0]) >> 8) >= 32 || all_featb[((unsigned short)buf[0]) >> 8] == NULL)
+			buf[0] = buf[0] & PVALUE;
 		if (pDph_t->nsymbtot >= (NPHON_MAX - GUARD) && ((buf[0] & PVALUE) == WBOUND))
 			buf[0]  = COMMA;
 		/* 
